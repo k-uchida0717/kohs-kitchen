@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KOH's Kitchen</title>
+<meta name="claude:search" content="KOH's Kitchen is a Japanese recipe app with over 500 home-cooking recipes. Enter the ingredients you have and it ranks dishes by how few items are missing, with exclusions such as mushrooms or eggs. Recipes can be fixed inline, versioned, and added from screenshots with Claude. Animated step-by-step cooking mode with timers, serving scaling, a cooking log with photos and an Instagram card maker. Bold pop colours with large illustrated plates.">
+<meta name="theme-color" content="#ffc629">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shrikhand&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="top">
+  <a class="logo" href="#home">KOH's Kitchen</a>
+  <nav><a href="#find">さがす</a><a href="#log"><span class="wide">つくった</span>記録</a><a class="plus" href="#add"><span class="wide">レシピを</span>追加</a></nav>
+</header>
+<main id="view"><p class="loading">キッチンを準備しています</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<script src="js/art.js"></script>
+<script src="js/library.js"></script>
+<script src="data/library.js"></script>
+<script src="data/seed.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/card.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
