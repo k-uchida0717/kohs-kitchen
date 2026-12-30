@@ -23,7 +23,7 @@ for (const r of rs) {
   // 逆向き：手順に出てくる調味料が、材料表にもあるか
   const names = all.map(i => i.n).join(' ');
   for (const [re, has] of [[/塩(?!さば|鮭|昆布|焼|辛|気|分|麹|こうじ)/, /塩/], [/酢/, /酢/], [/砂糖/, /砂糖/], [/小麦粉|薄力粉/, /小麦|薄力粉|強力粉/], [/片栗粉/, /片栗粉/], [/油(?!揚|っこ)/, /油|オイル|バター/], [/バター/, /バター/], [/酒/, /酒|ワイン/], [/ごま(?!油)/, /ごま/], [/こしょう/, /こしょう/], [/しょうゆ/, /しょうゆ|めんつゆ/], [/みりん/, /みりん/], [/みそ/, /みそ/]])
-    if (r.steps.some(s => re.test(s.d.replace('湯用の塩大さじ1', ''))) && !has.test(names)) e('手順にあるのに材料表にない調味料 ' + re.source.split('(')[0]);
+    if (r.steps.some(s => re.test(L.noOut(s.d).replace(/湯用の塩[大小]さじ1|塩水|油を?抜|油をき[るりっ]|油が[^。]{0,3}はね/g, ''))) && !has.test(names)) e('手順にあるのに材料表にない調味料 ' + re.source.split('(')[0]);
   for (const s of r.sources) if (!s.t || !/^https:\/\/\S+$/.test(s.u)) e('参考元の書き方「' + s.t + '」');
   // 工程ごとの材料：全部の材料が、どこかの工程に1回だけ出るか
   const u = L.used(r), cnt = new Map(); u.forEach(p => [...p.a, ...p.i.map(x => x[0])].forEach(i => cnt.set(i, (cnt.get(i) || 0) + 1)));
@@ -31,6 +31,20 @@ for (const r of rs) {
   const n = r.nutrition; if (n.salt > 5) w(`食塩 ${n.salt}g`); if (n.kcal > 1100 || n.kcal < 10) w(`${n.kcal}kcal`);
   const meat = main.some(i => /鶏|豚|ひき肉|レバー/.test(i.n)); if (meat && !r.steps.some(s => s.ok && /赤|白|透明|色|75|灰色|竹串|骨|ほろ|箸/.test(s.ok))) e('肉の火通りの目安がない');
   const sum = r.steps.reduce((a, s) => a + (/冷蔵庫|冷凍庫/.test(s.d) ? 0 : s.timer), 0) / 60; if (sum > r.time + 5) w(`時間 ${r.time}分 < 工程の合計 ${sum}分`);
+}
+// ていねいさの点検：加熱の工程には、火加減（または温度・W数）と「できあがりの目安」が必ずある
+const strict = (process.argv.find(a => a.startsWith('--strict=')) || '').slice(9), only = strict ? new Set(JSON.parse(fs.readFileSync(strict, 'utf8'))) : null;
+for (const b of text.split(/\n(?=#)/)) {
+  const L = b.split('\n'), t = L[0].slice(1).split('|')[0]; if (only && !only.has(t)) continue;
+  const S = L.filter(l => /^[切焼煮混卵オ待盛揚蒸茹レ][\d.]*[弱中強]?\|/.test(l)), e = m => err.push(`${t}：${m}`), n = S.map(l => l.split('|')[1].split(/[→←]/)[0]).join('').length;
+  if (S.length < 3 || n < 100) e(`説明が短い（${S.length}工程 ${n}字）`);
+  for (const l of S) {
+    const [h, d] = l.split('|'), k = d.slice(0, 14);
+    if (/^[焼煮卵揚蒸茹]/.test(h) && !/[弱中強]$/.test(h) && !d.includes('炊飯器')) e('火加減がない「' + k + '」');
+    if (/^オ/.test(h) && !/℃|W|トースター/.test(d)) e('温度がない「' + k + '」'); if (/^レ/.test(h) && !/\dW/.test(d)) e('W数がない「' + k + '」');
+    if (/^[焼煮卵揚蒸茹オ]/.test(h) && !d.includes('→')) e('目安がない「' + k + '」');
+    if (/^揚/.test(h) && !/℃/.test(S.join(''))) e('油の温度がない');
+  }
 }
 const by = k => Object.entries(rs.reduce((a, r) => (a[r[k]] = (a[r[k]] || 0) + 1, a), {})).map(x => x.join(' ')).join(' / ');
 console.log(`料理 ${rs.length}品\nジャンル ${by('genre')}\n種類 ${by('cat')}`); if (warn.length) console.log(`\n確認 ${warn.length}件\n` + warn.join('\n')); if (err.length) { console.log(`\n直す所 ${err.length}件\n` + err.join('\n')); process.exit(1); }
